@@ -37,7 +37,10 @@ test("내 지구본과 내 정보가 서로 다른 역할로 열린다", async (
   await security.getByLabel("현재 비밀번호", { exact: true }).fill("split-world-password-42");
   await security.getByLabel("새 비밀번호", { exact: true }).fill("split-world-password-84");
   await security.getByLabel("새 비밀번호 확인", { exact: true }).fill("split-world-password-84");
+  const changed = page.waitForResponse(response =>
+    new URL(response.url()).pathname === "/api/auth/password" && response.request().method() === "PATCH");
   await security.getByRole("button", { name: "비밀번호 변경" }).click();
+  expect((await changed).ok()).toBe(true);
   await expect(security.getByText("비밀번호를 변경했습니다.", { exact: true })).toBeVisible();
 
   const layout = await page.evaluate(() => ({
