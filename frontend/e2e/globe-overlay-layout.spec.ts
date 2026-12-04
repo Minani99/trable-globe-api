@@ -2,8 +2,18 @@ import { expect, test } from "./fixtures";
 
 test("지구본 정보와 계정 메뉴는 방문 횟수 레이어 위에 표시된다", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 960 });
+  let releaseCountries!: () => void;
+  const countriesReady = new Promise<void>(resolve => { releaseCountries = resolve; });
+  await page.route("**/api/profiles/traveler/countries", async route => {
+    await countriesReady;
+    await route.continue();
+  });
   await page.goto("/");
-  await expect(page.locator(".landing-world-summary__stats")).toContainText("국가66");
+  try {
+    await expect(page.locator(".landing-world-summary__stats")).toContainText("국가66", { timeout: 20_000 });
+  } finally {
+    releaseCountries();
+  }
   const scene = page.locator(".tg-globe__scene");
   await expect(scene).toHaveAttribute("aria-busy", "false");
   expect(await scene.evaluate((element) => getComputedStyle(element).isolation)).toBe("isolate");

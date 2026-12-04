@@ -36,6 +36,7 @@ export function LandingGlobePreview() {
     () => undefined,
   );
   const [worldRequest, setWorldRequest] = useState<LandingWorldRequest | null>(null);
+  const [summary, setSummary] = useState<{ username: string; profile: UserProfile } | null>(null);
   const [travelRequest, setTravelRequest] = useState<{ username: string; travels: TravelSummary[] } | null>(null);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [hoveredCountry, setHoveredCountry] = useState<GlobeCountryHover | null>(null);
@@ -56,7 +57,10 @@ export function LandingGlobePreview() {
 
     let active = true;
     Promise.all([
-      fetchProfile(username),
+      fetchProfile(username).then(profile => {
+        if (active) setSummary({ username, profile });
+        return profile;
+      }),
       fetchVisitedCountries(username),
     ])
       .then(([profile, countries]) => {
@@ -84,7 +88,7 @@ export function LandingGlobePreview() {
   const activeCountry = resolvedSelectedCountry ?? hoveredCountry ?? centeredCountry;
   const activePlace = activeCountry ? getWorldLandmarkPlace(activeCountry.code) : null;
   const activeVisit = world?.countries.find((country) => country.iso2Code === activeCountry?.code);
-  const statistics = world?.profile.statistics;
+  const statistics = summary?.username === username ? summary.profile.statistics : undefined;
   const showWorldStatus = !world || (isOwnWorld && statistics?.travelCount === 0);
   const worldLabel = isOwnWorld ? `${world?.profile.displayName ?? member?.displayName}님의 지구본` : "샘플 지구본";
 
