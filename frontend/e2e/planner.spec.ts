@@ -408,6 +408,7 @@ test("몇 번의 선택으로 여행 계획을 만들고 일차별 일정으로 
 
   await page.goto("/studio");
   const activeTrip = page.getByRole("region", { name: "일본 3일 여행" });
+  await expect(activeTrip.locator("img").first()).toHaveAttribute("loading", "eager");
   await expect(activeTrip).toContainText("여행 중");
   await expect(activeTrip.getByRole("link", { name: /오늘 일정 보기/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "모바일 주요 메뉴" }).getByRole("link", { name: "내 여행" })).toHaveAttribute("href", "/studio");
