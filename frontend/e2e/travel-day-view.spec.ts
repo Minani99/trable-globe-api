@@ -100,9 +100,17 @@ test("미래 여행도 여행용 보기에서 날짜별로 확인할 수 있다"
   expect(reservationRequests).toBe(requestsAfterLoad);
   await expect(reservations.getByRole("link", { name: "예약 관리" })).toHaveAttribute("href", `/studio/travels/${travelId}/edit?plan=1#travel-budget`);
   const itineraryCopy = page.locator(".day-itinerary-copy");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (data: ShareData) => {
+      document.body.dataset.sharedDay = JSON.stringify(data);
+    } });
+  });
   await itineraryCopy.locator("summary").click();
   const expectedFirstDay = `도쿄 2일 여행\n${firstDay} 하루 일정\n\n1. 도쿄역 · 10:00 · 90분`;
   await expect(itineraryCopy.getByRole("textbox", { name: "보낼 내용" })).toHaveValue(expectedFirstDay);
+  await itineraryCopy.getByRole("button", { name: "앱으로 공유" }).click();
+  expect(await page.locator("body").getAttribute("data-shared-day")).toBe(JSON.stringify({ text: expectedFirstDay }));
   await itineraryCopy.getByRole("button", { name: "일정 내용 복사" }).click();
   await expect(itineraryCopy.getByRole("status")).toContainText("하루 일정을 복사했어요");
   expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n")).toBe(expectedFirstDay);
