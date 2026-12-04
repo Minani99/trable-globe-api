@@ -148,14 +148,14 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
         {sourceDay && <ol className="shared-itinerary-save__stops" aria-label="선택한 하루의 방문 순서">
           {dayPlaces.map(place => <li key={place.id}>
             <label>
-              <input type="checkbox" disabled={pending} checked={!skipped.includes(place.id)} onChange={event => {
+              <input type="checkbox" aria-label={place.placeName} aria-describedby={place.startTime || place.durationMinutes ? `copy-stop-time-${place.id}` : undefined} disabled={pending} checked={!skipped.includes(place.id)} onChange={event => {
                 const include = event.target.checked;
                 setSkippedByDay(current => {
                   const day = current[sourceDay] ?? [];
                   return { ...current, [sourceDay]: include ? day.filter(id => id !== place.id) : [...day, place.id] };
                 });
               }} />
-              {place.placeName}
+              <span>{place.placeName}<StopTiming place={place} id={`copy-stop-time-${place.id}`} /></span>
             </label>
           </li>)}
         </ol>}
@@ -173,7 +173,7 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
           <summary>내 날짜로 방문 순서 보기</summary>
           {[...dates, ...(byDate.has("") ? [""] : [])].map(date => <div key={date}>
             <strong>{date ? <time dateTime={copiedDate(date)}>{copiedDate(date)}</time> : "날짜 미정"}</strong>
-            <ol>{byDate.get(date)?.map(place => <li key={place.id}>{place.placeName}</li>)}</ol>
+            <ol>{byDate.get(date)?.map(place => <li key={place.id}>{place.placeName}<StopTiming place={place} /></li>)}</ol>
           </div>)}
         </details>}
         {!canCopy && <p role="status">가져올 장소를 한 곳 이상 선택해 주세요.</p>}
@@ -187,6 +187,14 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
       </div> : null}
     </form>
   );
+}
+
+function StopTiming({ place, id }: { place: TravelDetail["places"][number]; id?: string }) {
+  const timing = [
+    place.startTime && `${place.startTime.slice(0, 5)} 방문`,
+    place.durationMinutes ? `${place.durationMinutes}분 체류` : null,
+  ].filter(Boolean).join(" · ");
+  return timing ? <small id={id} className="shared-itinerary-save__timing">{timing}</small> : null;
 }
 
 function isStartDate(value: string, today: string) {

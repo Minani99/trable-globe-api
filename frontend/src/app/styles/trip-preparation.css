@@ -278,7 +278,7 @@
 }
 
 .shared-itinerary-save__panel p,
-.shared-itinerary-save__panel small {
+.shared-itinerary-save__panel > small {
   margin-top: 0.22rem;
   color: var(--text-secondary);
   font-size: var(--text-xs);
@@ -291,7 +291,7 @@
   gap: 0.3rem;
 }
 
-.shared-itinerary-save__panel label > span {
+.shared-itinerary-save__panel > label > span {
   color: var(--text-tertiary);
   font-size: var(--text-xs);
 }
@@ -326,6 +326,7 @@
 }
 
 .shared-itinerary-save__stops li label { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+.shared-itinerary-save__timing { display: block; color: var(--text-secondary); font-size: .8125rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .shared-itinerary-save__selection { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .875rem; }
 .shared-itinerary-save__date-recovery { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
 .shared-itinerary-save__selection button,
