@@ -25,7 +25,8 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
     return groups;
   }, [travel.places]);
   const dates = [...byDate.keys()].filter(Boolean).sort();
-  const [sourceDay, setSourceDay] = useState(typeof copyDay === "string" && dates.includes(copyDay) ? copyDay : "");
+  const singleDayCourse = travel.durationDays === 1 && dates.length === 1 && !byDate.has("") && travel.places.length > 1;
+  const [sourceDay, setSourceDay] = useState(typeof copyDay === "string" && dates.includes(copyDay) ? copyDay : singleDayCourse ? dates[0] : "");
   const [skippedByDay, setSkippedByDay] = useState<Record<string, number[]>>(() => {
     const ids = new Set(typeof skipStops === "string" ? skipStops.split(",") : []);
     return sourceDay ? { [sourceDay]: travel.places.filter(place => place.visitedAt === sourceDay && ids.has(String(place.id))).map(place => place.id) } : {};

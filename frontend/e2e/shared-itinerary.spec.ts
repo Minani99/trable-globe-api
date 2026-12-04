@@ -1,5 +1,31 @@
 import { expect, test } from "./fixtures";
 
+test("당일 여행은 복사 화면에서 바로 장소를 골라 로그인 후에도 선택을 유지한다", async ({ page }) => {
+  const username = `day_${Date.now().toString(36)}`;
+  const date = "2025-05-10";
+  const country = { iso2Code: "KR", iso3Code: "KOR", nameEn: "South Korea", nameKo: "대한민국", latitude: 36, longitude: 128 };
+  await page.request.post("/api/auth/register", { data: {
+    username, displayName: "당일 여행자", email: `${username}@example.com`, password: "shared-plan-password-42",
+  } });
+  const source = await page.request.post("/api/private/travels", { data: {
+    title: "강릉 당일 여행", startDate: date, endDate: date, visibility: "PUBLIC", photos: [],
+    places: ["강릉역", "경포해변"].map(placeName => ({ country, city: null, placeName, latitude: 37.8, longitude: 128.9, visitedAt: date })),
+  } });
+  expect(source.status()).toBe(201);
+  const { id } = (await source.json()).data;
+  await page.request.post("/api/auth/logout");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(`/${username}/travel/${id}`);
+  await page.getByRole("button", { name: /내 계획으로 복사/ }).click();
+  await page.getByLabel("강릉역", { exact: true }).uncheck();
+  await expect(page.getByText("2곳 중 1곳 선택")).toBeVisible();
+  const link = await page.getByRole("link", { name: "로그인하고 계속" }).getAttribute("href");
+  const returnPath = new URL(link!, page.url()).searchParams.get("next");
+  await page.goto(returnPath!);
+  await expect(page.getByLabel("강릉역", { exact: true })).not.toBeChecked();
+  await expect(page.getByLabel("경포해변", { exact: true })).toBeChecked();
+});
+
 test("다른 여행자의 공개 일정을 새 날짜의 내 계획으로 가져온다", async ({ page }) => {
   const suffix = Date.now().toString(36);
   const owner = `source_${suffix}`;
