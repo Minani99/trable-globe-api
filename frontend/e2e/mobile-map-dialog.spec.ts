@@ -3,6 +3,7 @@ import { expect, test } from "./fixtures";
 for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 360 }, { width: 844, height: 390 }]) {
   test(`위치 조정 창의 지도와 확정 버튼이 ${viewport.width}x${viewport.height}에서 잘리지 않는다`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
+    await page.route("**/api/maps/config", route => route.fulfill({ json: { success: true, data: { maptilerApiKey: null } } }));
     const username = `mapfit_${viewport.width}_${Date.now().toString(36)}`;
     expect((await page.request.post("/api/auth/register", { data: { username, displayName: "지도 여행자", email: `${username}@example.com`, password: "map-fit-test-only-42" } })).status()).toBe(200);
     await page.goto("/studio/travels/new");
@@ -29,5 +30,30 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 360 }
     else await dialog.getByRole("button", { name: "지도 닫기" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole("button", { name: /지도에서 직접 찾기/ })).toBeFocused();
+    if (viewport.width === 320) {
+      const openMap = page.getByRole("button", { name: /지도에서 직접 찾기/ });
+      const confirm = dialog.getByRole("button", { name: "이 위치로 확정" });
+      const pending = page.waitForRequest("**/api/locations/reverse?**");
+      let release!: () => void;
+      const delayed = new Promise<void>(resolve => { release = resolve; });
+      await page.route("**/api/locations/reverse?**", async route => {
+        await delayed;
+        await route.fulfill({ json: { success: true, data: { name: "이전 위치", latitude: 37, longitude: 127 } } });
+      });
+      await openMap.click();
+      await confirm.click();
+      await pending;
+      await dialog.getByRole("button", { name: "지도 닫기" }).click();
+      await openMap.click();
+      try {
+        await expect(confirm).toBeEnabled();
+      } finally {
+        release();
+      }
+      await page.waitForLoadState("networkidle");
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "지도 닫기" }).click();
+      await expect(openMap).toBeVisible();
+    }
   });
 }

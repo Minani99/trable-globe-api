@@ -370,11 +370,14 @@ export function PlaceLocationPicker({
     };
     setMapStartCenter(center);
     setDraftCenter(center);
+    setResolving(false);
     setMapOpen(true);
     setStatus(null);
   }
 
   async function confirmMapLocation() {
+    const dialog = mapDialogRef.current;
+    if (!dialog?.open) return;
     setResolving(true);
     try {
       const fallbackName = query.trim() || initialName || "선택한 위치";
@@ -404,12 +407,13 @@ export function PlaceLocationPicker({
           ? { ...body.data, name: fallbackName === "선택한 위치" ? body.data.name : fallbackName }
           : { name: fallbackName, city: cityName, label: body.message ?? undefined, ...draftCenter };
       }
+      if (mapDialogRef.current !== dialog) return;
       commitSelection(selection);
       setMapOpen(false);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "선택한 위치를 확인하지 못했습니다.");
+      if (mapDialogRef.current === dialog) setStatus(error instanceof Error ? error.message : "선택한 위치를 확인하지 못했습니다.");
     } finally {
-      setResolving(false);
+      if (mapDialogRef.current === dialog) setResolving(false);
     }
   }
 
