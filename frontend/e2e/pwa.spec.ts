@@ -71,7 +71,11 @@ test("저장된 오늘 일정을 네트워크 없이 현장 화면으로 연다"
       nextTravel: null,
     };
     localStorage.setItem("travel-globe:trip-active-user:v1", username);
-    localStorage.setItem(`travel-globe:trip-index:v1:${username}`, "[901]");
+    localStorage.setItem(`travel-globe:trip-index:v1:${username}`, "[903,901]");
+    localStorage.setItem(`travel-globe:trip-cache:v1:${username}:903`, JSON.stringify({
+      savedAt: new Date(Date.now() + 1000).toISOString(),
+      travel: { ...travel, id: 903, places: [null] },
+    }));
     localStorage.setItem(`travel-globe:trip-cache:v1:${username}:901`, JSON.stringify({ savedAt: new Date().toISOString(), travel }));
   }, { currentDate: today });
 

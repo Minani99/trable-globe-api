@@ -186,6 +186,7 @@ function parseCachedTravel(value: string | null): CachedTravel | null {
       typeof travel.startDate !== "string" ||
       typeof travel.endDate !== "string" ||
       !Array.isArray(travel.places) ||
+      !travel.places.every(place => place && Number.isSafeInteger(place.id) && typeof place.placeName === "string") ||
       !Array.isArray(travel.photos)
     ) return null;
     return parsed as CachedTravel;
