@@ -29,6 +29,16 @@ test("당일 여행은 복사 화면에서 바로 장소를 골라 로그인 후
   await page.goto(returnPath!);
   await expect(page.getByLabel("강릉역", { exact: true })).not.toBeChecked();
   await expect(page.getByLabel("경포해변", { exact: true })).toBeChecked();
+  const expiredReturn = new URL(returnPath!, page.url());
+  expiredReturn.searchParams.set("copyDate", date);
+  await page.goto(expiredReturn.href);
+  const departure = page.getByLabel("새 출발일");
+  await expect(departure).toHaveValue(date);
+  await expect(departure).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "오늘로 설정" }).click();
+  await expect(departure).toHaveValue((await departure.getAttribute("min"))!);
+  await expect(page.getByLabel("강릉역", { exact: true })).not.toBeChecked();
+  await expect(page.getByRole("link", { name: "로그인하고 계속" })).toBeVisible();
 });
 
 test("다른 여행자의 공개 일정을 새 날짜의 내 계획으로 가져온다", async ({ page }) => {

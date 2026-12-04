@@ -11,7 +11,7 @@ import type { TravelDetail, TravelWriteInput } from "@/types";
 
 export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPath, copyDate, copyDay, skipStops }: { travel: TravelDetail; signedIn: boolean; isOwner: boolean; today: string; returnPath?: string; copyDate?: string | string[]; copyDay?: string | string[]; skipStops?: string | string[] }) {
   const router = useRouter();
-  const resumeDate = typeof copyDate === "string" && isStartDate(copyDate, today) ? copyDate : null;
+  const resumeDate = typeof copyDate === "string" && isCalendarDate(copyDate) ? copyDate : null;
   const [open, setOpen] = useState(Boolean(resumeDate));
   const [startDate, setStartDate] = useState(resumeDate ?? today);
   const byDate = useMemo(() => {
@@ -42,7 +42,7 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
   const saving = useRef(false);
   const dateInput = useRef<HTMLInputElement>(null);
   const routeTrigger = useRef<HTMLButtonElement>(null);
-  const validStart = isStartDate(startDate, today);
+  const validStart = startDate >= today && isCalendarDate(startDate);
   const endDate = validStart ? (sourceDay ? startDate : addDays(startDate, daysBetween(travel.startDate, travel.endDate))) : null;
   const validRange = Boolean(endDate && /^\d{4}-\d{2}-\d{2}$/.test(endDate));
   const ownerName = publicDisplayName(travel.owner.displayName);
@@ -197,8 +197,8 @@ function StopTiming({ place, id }: { place: TravelDetail["places"][number]; id?:
   return timing ? <small id={id} className="shared-itinerary-save__timing">{timing}</small> : null;
 }
 
-function isStartDate(value: string, today: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value;
+function isCalendarDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value;
 }
 
 function addDays(value: string, amount: number): string {
