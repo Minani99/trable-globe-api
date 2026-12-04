@@ -113,6 +113,15 @@ test("다른 여행자의 공개 일정을 새 날짜의 내 계획으로 가져
   await page.goto(`/${owner}/travel/${sourceId}`);
   await page.getByRole("button", { name: /내 계획으로 복사/ }).click();
   await expect(page.getByText("내 여행에 일정 복사")).toBeVisible();
+  const departure = page.getByLabel("새 출발일");
+  const today = await departure.getAttribute("min");
+  for (const invalidDate of ["2000-01-01", ""]) {
+    await departure.fill(invalidDate);
+    await page.getByRole("button", { name: "오늘로 설정" }).click();
+    await expect(departure).toHaveValue(today!);
+    await expect(departure).toBeFocused();
+    await expect(departure).toHaveAttribute("aria-invalid", "false");
+  }
   const newStartDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
   const rainyDate = new Date(`${newStartDate}T00:00:00Z`);
   rainyDate.setUTCDate(rainyDate.getUTCDate() + 1);

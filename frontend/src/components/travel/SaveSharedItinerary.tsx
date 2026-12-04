@@ -160,7 +160,14 @@ export function SaveSharedItinerary({ travel, signedIn, isOwner, today, returnPa
         </ol>}
         <label><span>새 출발일</span><input ref={dateInput} type="date" min={today} value={startDate} disabled={pending} aria-invalid={!validRange} aria-describedby="copy-date-summary" onChange={(event) => { setStartDate(event.target.value); setError(null); }} /></label>
         {validRange ? <p id="copy-date-summary" className="shared-itinerary-save__period" role="status">내 여행 기간 · <time dateTime={startDate}>{startDate}</time>{endDate !== startDate && <> ~ <time dateTime={endDate!}>{endDate}</time></>} · {duration}일</p>
-          : <p id="copy-date-summary" className="shared-itinerary-save__error" role="status">{startDate < today && startDate ? "오늘 또는 이후 날짜를 선택해 주세요." : "복사할 여행의 출발일을 입력해 주세요."}</p>}
+          : <div className="shared-itinerary-save__date-recovery">
+            <p id="copy-date-summary" className="shared-itinerary-save__error" role="status">{startDate < today && startDate ? "오늘 또는 이후 날짜를 선택해 주세요." : "복사할 여행의 출발일을 입력해 주세요."}</p>
+            <button type="button" onClick={() => {
+              setStartDate(today);
+              setError(null);
+              dateInput.current?.focus();
+            }}>오늘로 설정</button>
+          </div>}
         {validRange && !sourceDay && places.length > 0 && <details className="shared-itinerary-save__preview">
           <summary>내 날짜로 방문 순서 보기</summary>
           {[...dates, ...(byDate.has("") ? [""] : [])].map(date => <div key={date}>
