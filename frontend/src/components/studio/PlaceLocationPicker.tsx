@@ -141,6 +141,8 @@ export function PlaceLocationPicker({
   }, []);
   useEffect(() => () => cancelSearch(), [cancelSearch]);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mapDialogRef = useRef<HTMLDialogElement>(null);
+  const mapTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!focusSearch) return;
     searchInputRef.current?.focus({ preventScroll: true });
@@ -184,16 +186,15 @@ export function PlaceLocationPicker({
   }, []);
 
   useEffect(() => {
-    if (!mapOpen) return;
+    const dialog = mapDialogRef.current;
+    if (!mapOpen || !dialog) return;
+    dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setMapOpen(false);
-    };
-    window.addEventListener("keydown", closeOnEscape);
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
+      mapTriggerRef.current?.focus({ preventScroll: true });
     };
   }, [mapOpen]);
 
@@ -572,10 +573,10 @@ export function PlaceLocationPicker({
         <div className="place-picker__selected-card">
           <span className="place-picker__selected-card-icon" aria-hidden="true">✓</span>
           <span><strong>{initialName || query || "위치 선택됨"}</strong><small>{selectedLabel || cityName || `${latitude?.toFixed(5)}, ${longitude?.toFixed(5)}`}</small></span>
-          <button type="button" onClick={openMap}>위치 조정</button>
+          <button type="button" ref={mapTriggerRef} onClick={openMap}>위치 조정</button>
         </div>
       ) : (
-        <button type="button" className="place-picker__map-open" onClick={openMap}>
+        <button type="button" ref={mapTriggerRef} className="place-picker__map-open" onClick={openMap}>
           <span aria-hidden="true">⌖</span><span><strong>지도에서 직접 찾기</strong><small>지도를 움직여 중앙 핀에 맞추세요</small></span><b aria-hidden="true">›</b>
         </button>
       )}
@@ -598,7 +599,7 @@ export function PlaceLocationPicker({
       <p className="place-picker__help">{provider === "maptiler" ? "MapTiler의 한국어 지도·장소 검색을 사용합니다." : provider === "checking" ? "장소 검색을 준비하고 있습니다…" : "한국어 우선 기본 검색을 사용 중입니다."}</p>
 
       {mapOpen && typeof document !== "undefined" ? createPortal(
-        <div className="place-map-dialog" role="dialog" aria-modal="true" aria-label="지도에서 위치 조정">
+        <dialog ref={mapDialogRef} className="place-map-dialog" aria-label="지도에서 위치 조정" onCancel={event => { event.preventDefault(); setMapOpen(false); }}>
           <div className="place-map-dialog__sheet">
             <header>
               <button type="button" className="place-map-dialog__close" onClick={() => setMapOpen(false)} aria-label="지도 닫기"><AppIcon name="close" /></button>
@@ -628,7 +629,7 @@ export function PlaceLocationPicker({
               <button type="button" onClick={() => void confirmMapLocation()} disabled={resolving}>{resolving ? "주소 확인 중…" : "이 위치로 확정"}</button>
             </footer>
           </div>
-        </div>, document.body,
+        </dialog>, document.body,
       ) : null}
     </div>
   );

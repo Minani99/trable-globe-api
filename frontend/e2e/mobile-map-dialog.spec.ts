@@ -11,6 +11,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 360 }
     await page.getByRole("button", { name: /지도에서 직접 찾기/ }).click();
     const dialog = page.getByRole("dialog", { name: "지도에서 위치 조정" });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "지도 닫기" })).toBeFocused();
     await page.screenshot({ path: testInfo.outputPath("map-dialog.png") });
     for (const name of ["지도 닫기", "이 위치로 확정"]) {
       const button = dialog.getByRole("button", { name, exact: true });
@@ -24,7 +25,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 360 }
     const footer = (await dialog.locator("footer").boundingBox())!;
     expect(map.height).toBeGreaterThan(80);
     expect(map.y + map.height).toBeLessThanOrEqual(footer.y + 1);
-    await dialog.getByRole("button", { name: "지도 닫기" }).click();
+    if (viewport.width === 320) await page.keyboard.press("Escape");
+    else await dialog.getByRole("button", { name: "지도 닫기" }).click();
     await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /지도에서 직접 찾기/ })).toBeFocused();
   });
 }
