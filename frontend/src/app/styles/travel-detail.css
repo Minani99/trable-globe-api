@@ -195,7 +195,7 @@
   justify-content: space-between;
   gap: 1rem;
   align-self: flex-start;
-  min-width: 11rem;
+  min-width: min(11rem, 100%);
   padding: 0.88rem 1rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);

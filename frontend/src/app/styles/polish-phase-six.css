@@ -1,6 +1,7 @@
 /* Phase 6: restrained sharing, state and accessibility polish. */
 .travel-detail-hero__actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
 }
 
