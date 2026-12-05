@@ -238,6 +238,7 @@
 .shared-itinerary-save {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
 }
 
@@ -248,7 +249,7 @@
   justify-content: space-between;
   gap: 1rem;
   align-self: flex-start;
-  min-width: 13rem;
+  min-width: min(13rem, 100%);
   padding: 0.78rem 0.95rem;
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-sm);
@@ -266,6 +267,7 @@
 
 .shared-itinerary-save__panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.9rem;
   border: 1px solid var(--border);

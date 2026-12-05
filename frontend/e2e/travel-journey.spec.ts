@@ -1,5 +1,20 @@
 import { expect, test } from "./fixtures";
 
+test("큰 글씨에서도 모바일 일정 복사 입력란과 버튼이 화면 안에 표시된다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/traveler/travel/1");
+  await page.addStyleTag({ content: "html { font-size: 150% !important; }" });
+  const form = page.locator("#copy-plan");
+  await form.getByRole("button", { name: /내 계획으로 복사/ }).click();
+  await form.getByLabel("가져올 코스").selectOption({ index: 1 });
+  for (const control of [form.getByLabel("가져올 코스"), form.getByLabel("새 출발일"), form.getByRole("link", { name: "가입하고 계속" }), form.getByRole("link", { name: "로그인하고 계속" })]) {
+    const bounds = (await control.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+    await control.click({ trial: true });
+  }
+});
+
 test("공개 여행 기록을 읽고 모바일에서 세로 일정과 사진을 탐색한다", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));

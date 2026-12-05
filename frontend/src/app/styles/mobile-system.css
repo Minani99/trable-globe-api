@@ -515,6 +515,7 @@
   }
 
   .travel-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
     border-radius: var(--mobile-card-radius);
   }
 
