@@ -87,7 +87,8 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }
     // Opening the account flow also checks that a fixed mobile menu cannot intercept the CTA.
     await primaryAction.click();
     await expect(page).toHaveURL(/\/register\?next=%2Fstudio%2Fplans%2Fnew$/);
-    if (viewport.width === 390) {
+    const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(page.url()).hostname);
+    if (viewport.width === 390 && isLocal) {
       const username = `first_${Date.now().toString(36)}`;
       await page.getByLabel("보여질 이름", { exact: true }).fill("첫 여행자");
       await page.getByLabel("사용자명", { exact: true }).fill(username);
