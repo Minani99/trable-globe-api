@@ -54,6 +54,7 @@ for (const width of [390, 1280]) {
     expect(saved.places.map((place: { placeName: string }) => place.placeName)).toEqual(["니시키 시장", "가모강", "교토역", "다음날 산책"]);
     expect(saved.photos[0].travelPlaceId).toBe(saved.places[2].id);
     await page.reload();
+    await expect(page.getByRole("tab", { name: "일정", exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(rows.locator(".editor-stop__summary strong")).toHaveText(["니시키 시장", "가모강", "교토역"]);
     await page.getByRole("button", { name: "교토역 순서 이동", exact: true }).press("ArrowUp");
     await expect(rows.nth(1)).toContainText("교토역");

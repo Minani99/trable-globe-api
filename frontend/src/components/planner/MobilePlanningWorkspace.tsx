@@ -47,7 +47,7 @@ export function MobilePlanningWorkspace({ travelId, preparation, checklist, budg
   }, []);
   const select = useCallback((index: number) => {
     setActive(index);
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${HASHES[index]}`);
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${HASHES[index]}`);
     window.dispatchEvent(new Event("hashchange"));
     // Keep the workspace in view when switching from a long tab to a short one.
     const workspace = workspaceRef.current;
