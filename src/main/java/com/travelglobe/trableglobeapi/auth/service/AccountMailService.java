@@ -43,23 +43,23 @@ public class AccountMailService {
         String url = actionUrl("/verify-email", rawToken);
         send(email, "Travel Globe 이메일을 확인해 주세요", String.join("\n",
                 displayName + "님, Travel Globe에 오신 것을 환영합니다.", "", "아래 링크에서 이메일 인증을 마쳐 주세요.", url,
-                "", "이 링크는 24시간 동안 유효합니다."), url, null);
+                "", "이 링크는 24시간 동안 유효합니다."), null);
     }
 
     public void sendPasswordReset(String email, String displayName, String rawToken) {
         String url = actionUrl("/reset-password", rawToken);
         send(email, "Travel Globe 비밀번호 재설정", String.join("\n",
                 displayName + "님, 비밀번호 재설정 요청을 받았습니다.", "", "아래 링크에서 새 비밀번호를 설정해 주세요.", url,
-                "", "이 링크는 1시간 동안 유효합니다. 요청하지 않았다면 이 메일을 무시해 주세요."), url, null);
+                "", "이 링크는 1시간 동안 유효합니다. 요청하지 않았다면 이 메일을 무시해 주세요."), null);
     }
 
     public boolean sendFeedback(String text, java.util.UUID id) {
-        return send("minhwanpark@naver.com", "[Travel Globe] 베타 오류 제보", text, null, "feedback/" + id);
+        return send("minhwanpark@naver.com", "[Travel Globe] 베타 오류 제보", text, "feedback/" + id);
     }
 
-    private boolean send(String email, String subject, String text, String developmentUrl, String key) {
+    private boolean send(String email, String subject, String text, String key) {
         if (!StringUtils.hasText(apiKey)) {
-            if (developmentUrl != null) log.info("Resend is not configured. Account action link for {}: {}", email, developmentUrl);
+            log.info("Email delivery skipped because Resend is not configured.");
             return false;
         }
         try {
