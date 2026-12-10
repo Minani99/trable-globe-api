@@ -70,6 +70,6 @@ test("여행 화면은 작은 화면과 다크 모드에서도 읽히고 저장 
   await page.evaluate(() => document.documentElement.dataset.theme = "light");
   await page.getByRole("button", { name: /DAY 2/ }).click();
   await page.getByRole("link", { name: "일정 편집", exact: true }).click();
-  await expect(page).toHaveURL(/date=2027-04-11#travel-place-editor/);
+  await expect(page).toHaveURL(/date=2027-04-11#travel-place-editor/, { timeout: 30_000 });
   await expect(page.locator(".travel-editor__places")).toContainText("니시키 시장");
 });

@@ -27,7 +27,7 @@ test("데스크톱 주요 화면은 하나의 라운드 스케일과 평평한 �
   expect(onScale(homeStyle.radius)).toBe(true);
   expect(homeStyle.shadow).toBe("none");
   expect(homeStyle.documentWidth).toBeLessThanOrEqual(homeStyle.viewportWidth + 1);
-  await page.screenshot({ path: testInfo.outputPath("system-home-desktop.png"), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("system-home-desktop.png") });
 
   // No pills anywhere on the page: every rendered radius sits on the scale or is a
   // whitelisted circle (avatars, dots, spinners).
