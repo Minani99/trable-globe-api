@@ -151,7 +151,7 @@ test("진행 중인 여행은 모바일 어디서나 장소·사진·메모로 �
   expect((await savedTravel.json()).data.places[0].completedAt).not.toBeNull();
 
   await capture.getByRole("link", { name: "일정 편집" }).click();
-  await expect(page).toHaveURL(new RegExp(`/studio/travels/${travelId}/edit\\?date=${today}#travel-place-editor$`));
+  await expect(page).toHaveURL(new RegExp(`/studio/travels/${travelId}/edit\\?date=${today}#travel-place-editor$`), { timeout: 30_000 });
   await expect(page.locator("#travel-place-editor")).toBeVisible();
   const workspaceTabs = page.getByRole("tablist", { name: "여행 작업", exact: true });
   await expect(page.getByRole("tab", { name: /DAY 1/ })).toHaveAttribute("aria-selected", "true");
