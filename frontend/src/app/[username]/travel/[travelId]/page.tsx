@@ -203,7 +203,7 @@ export default async function TravelDetailPage(
 
             <div className="travel-detail-hero__content">
               <div>
-                <p className="travel-detail-hero__location">{countryNames.join(" · ")}</p>
+                <p className="travel-detail-hero__country">{countryNames.join(" · ")}</p>
                 <h1>{travel.title}</h1>
                 <p className="travel-detail-hero__date">
                   {formatDateRange(travel.startDate, travel.endDate)}

@@ -123,6 +123,11 @@
   padding: clamp(2.3rem, 5vw, 4.5rem);
 }
 
+.travel-detail-hero__country {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
 .travel-detail-hero__content h1 {
   max-width: 11ch;
   margin-top: 1rem;

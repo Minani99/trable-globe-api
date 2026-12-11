@@ -1,5 +1,13 @@
 import { expect, test } from "./fixtures";
 
+test("모바일 복사 옵션이 열려 있어도 여행 전체 링크를 공유할 수 있다", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/traveler/travel/1?routeDay=2026-05-17&copyDay=2026-05-17&copyDate=2027-05-11#copy-plan");
+  await page.getByRole("button", { name: "여행 공유", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/traveler/travel/1", page.url()).href);
+  await expect(page.getByLabel("새 출발일")).toHaveValue("2027-05-11");
+});
+
 test("큰 글씨에서도 모바일 일정 복사 입력란과 버튼이 화면 안에 표시된다", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/traveler/travel/1");
