@@ -1,4 +1,4 @@
-const SHELL_CACHE = "travel-globe-shell-v4";
+const SHELL_CACHE = "travel-globe-shell-v6";
 const OFFLINE_ROUTES = ["/offline", "/offline/trip"];
 const SHELL_FILES = ["/icon.svg", "/icon-192.png", "/icon-512.png"];
 
@@ -43,7 +43,8 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => {
-      return (await caches.match(request)) || (await caches.match("/offline")) || Response.error();
+      const shell = OFFLINE_ROUTES.includes(url.pathname) ? url.pathname : request;
+      return (await caches.match(shell)) || (await caches.match("/offline")) || Response.error();
     }));
     return;
   }

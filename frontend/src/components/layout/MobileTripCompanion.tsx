@@ -9,7 +9,6 @@ import { CourseDayEditor } from "@/components/travel/CourseDayEditor";
 import { DayReservations } from "@/components/travel/DayReservations";
 import { isDirectionsStopLocated, placeDirectionsUrl } from "@/lib/google-directions";
 
-const DayMap = dynamic(() => import("@/components/travel/TravelRouteMap").then((module) => module.TravelRouteMap), { loading: () => <div className="day-map-placeholder" role="status">장소 지도를 불러오는 중…</div> });
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { TravelActionIcon } from "@/components/common/TravelActionIcon";
@@ -27,18 +26,31 @@ import { isPlaceholderPlaceName } from "@/lib/travel-placeholders";
 import { deleteUploadedPhoto, getUploadConfiguration, MAX_SOURCE_IMAGE_BYTES, uploadPhoto } from "@/lib/uploads/client";
 import type { TravelDetail, TravelPlace } from "@/types";
 
+function MapUnavailable() {
+  return <p role="status">지도를 불러오지 못했어요. 연결 후 다시 열어 주세요.</p>;
+}
+
+const DayMap = dynamic(
+  () => import("@/components/travel/TravelRouteMap")
+    .then(module => module.TravelRouteMap)
+    .catch(() => MapUnavailable),
+  { loading: () => <div className="day-map-placeholder" role="status">장소 지도를 불러오는 중…</div> },
+);
+
 export function MobileTripCompanion({
   travel,
   today,
   username,
   variant = "sheet",
   initialDate,
+  initiallyOnline = true,
 }: {
   travel: TravelDetail;
   today: string;
   username: string;
   variant?: "sheet" | "page";
   initialDate?: string;
+  initiallyOnline?: boolean;
 }) {
   const [currentTravel, setCurrentTravel] = useState(travel);
   const routeSectionsId = useId();
@@ -49,7 +61,7 @@ export function MobileTripCompanion({
   const [pendingAction, setPendingAction] = useState<"place" | "note" | "photo" | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(initiallyOnline);
   const [syncing, setSyncing] = useState(false);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [viewDate, setViewDate] = useState(() => clampDateToTravel(initialDate ?? today, travel.startDate, travel.endDate));
@@ -420,7 +432,7 @@ export function MobileTripCompanion({
         </div>
       ) : null}
 
-      {location ? <TripWeather compact={variant === "page"} latitude={location.latitude} longitude={location.longitude} startDate={viewDate} endDate={viewDate} label={"placeName" in location ? location.placeName : location.nameKo} /> : null}
+      {online && location ? <TripWeather compact={variant === "page"} latitude={location.latitude} longitude={location.longitude} startDate={viewDate} endDate={viewDate} label={"placeName" in location ? location.placeName : location.nameKo} /> : null}
 
       {variant === "page" ? <>
         {dayPlaces.length ? <section className="day-route-overview" aria-label="하루 동선 한눈에 보기">
@@ -435,7 +447,8 @@ export function MobileTripCompanion({
             className="day-route-follow-next"
             onClick={() => setFocusedMapPlaceId(null)}
           ><AppIcon name="pin" /><span>다음 방문 장소로 돌아가기<strong>{nextLocatedPlace.placeName}</strong></span></button> : null}
-          <DayMap key={viewDate} compact directions={{ stops: dayPlaces, date: viewDate }} focusedPlaceId={activeMapPlaceId} onPlaceSelect={setFocusedMapPlaceId} placeNumbers={dayPlaceNumbers} places={locatedDayPlaces} />
+          {online ? <DayMap key={viewDate} compact directions={{ stops: dayPlaces, date: viewDate }} focusedPlaceId={activeMapPlaceId} onPlaceSelect={setFocusedMapPlaceId} placeNumbers={dayPlaceNumbers} places={locatedDayPlaces} />
+            : <p role="status">인터넷에 연결되면 지도가 표시됩니다.</p>}
           {selectedMapPlace ? <a className="day-route-selected" href={placeDirectionsUrl(selectedMapPlace)} target="_blank" rel="noreferrer"><div><small>선택한 장소</small><strong>{selectedMapPlace.placeName}</strong></div><span><AppIcon name="pin" />길찾기</span></a> : null}
           </div></div>
         </section> : null}
