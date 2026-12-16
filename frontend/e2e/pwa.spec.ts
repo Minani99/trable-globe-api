@@ -84,6 +84,8 @@ test("저장된 오늘 일정을 네트워크 없이 현장 화면으로 연다"
   await expect(page.getByRole("heading", { name: "오늘 일정" })).toBeVisible();
   await expect(page.getByRole("list", { name: "서울 주말 여행 오늘 일정" }).getByText("서울숲", { exact: true })).toBeVisible();
   await expect(page.getByText("오프라인 모드", { exact: true })).toBeVisible();
+  await expect(page.getByText("인터넷에 연결되면 지도가 표시됩니다.")).toBeVisible();
+  await expect(page.locator(".day-map-placeholder")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveCSS("overflow-x", "scroll");
   await page.screenshot({ path: testInfo.outputPath("offline-trip-mobile.png"), fullPage: true });
 

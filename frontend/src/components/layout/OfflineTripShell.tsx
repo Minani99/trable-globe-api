@@ -69,6 +69,7 @@ export function OfflineTripShell() {
             <MobileTripCompanion
               key={`${activeTravel.username}:${activeTravel.cached.travel.id}`}
               travel={activeTravel.cached.travel}
+              initiallyOnline={navigator.onLine}
               today={today}
               username={activeTravel.username}
               variant="page"
