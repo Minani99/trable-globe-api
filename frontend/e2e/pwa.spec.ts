@@ -41,13 +41,15 @@ test("저장된 오늘 일정을 네트워크 없이 현장 화면으로 연다"
   await page.addInitScript(({ currentDate }) => {
     Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => false });
     const username = "offline_user";
+    const tomorrow = new Date(currentDate);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
     const travel = {
       id: 901,
       title: "서울 주말 여행",
       description: null,
       startDate: currentDate,
-      endDate: currentDate,
-      durationDays: 1,
+      endDate: tomorrow.toISOString().slice(0, 10),
+      durationDays: 2,
       coverImageUrl: null,
       visibility: "PRIVATE",
       owner: { username, displayName: "오프라인 여행자", profileImageUrl: null },
@@ -88,6 +90,12 @@ test("저장된 오늘 일정을 네트워크 없이 현장 화면으로 연다"
   await expect(page.locator(".day-map-placeholder")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveCSS("overflow-x", "scroll");
   await page.screenshot({ path: testInfo.outputPath("offline-trip-mobile.png"), fullPage: true });
+  await page.getByRole("button", { name: /DAY 2/ }).click();
+  await expect(page).toHaveURL(/\/offline\/trip\?date=/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "2일차 일정" })).toBeVisible();
+  await page.getByRole("button", { name: /DAY 1/ }).click();
+  await expect(page.getByRole("list", { name: "서울 주말 여행 오늘 일정" })).toBeVisible();
 
   // Storage changes in a second tab must remove the already-rendered private trip.
   const otherTab = await page.context().newPage();

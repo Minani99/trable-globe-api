@@ -14,6 +14,12 @@ type ActiveTravel = { username: string; cached: CachedTravel };
 export function OfflineTripShell() {
   const [activeTravel, setActiveTravel] = useState<ActiveTravel | null | undefined>(undefined);
   const today = todayInKorea();
+  const requestedDate = activeTravel && new URLSearchParams(window.location.search).get("date");
+  const travel = activeTravel?.cached.travel;
+  const initialDate = travel && requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+    && requestedDate >= travel.startDate && requestedDate <= travel.endDate
+    && new Date(requestedDate).toJSON()?.slice(0, 10) === requestedDate
+    ? requestedDate : today;
 
   useEffect(() => {
     let active = true;
@@ -70,6 +76,7 @@ export function OfflineTripShell() {
               key={`${activeTravel.username}:${activeTravel.cached.travel.id}`}
               travel={activeTravel.cached.travel}
               initiallyOnline={navigator.onLine}
+              initialDate={initialDate}
               today={today}
               username={activeTravel.username}
               variant="page"
