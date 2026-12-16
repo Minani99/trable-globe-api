@@ -1,4 +1,4 @@
-const SHELL_CACHE = "travel-globe-shell-v4";
+const SHELL_CACHE = "travel-globe-shell-v5";
 const OFFLINE_ROUTES = ["/offline", "/offline/trip"];
 const SHELL_FILES = ["/icon.svg", "/icon-192.png", "/icon-512.png"];
 
